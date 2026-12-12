@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="format-detection" content="telephone=no">
+  <title>GeKeCy-站点地图</title>
+  <style>
+    :root {
+      --text: #111111;
+      --muted: #777777;
+      --line: #e0e0e0;
+      --bg: #ffffff;
+      --soft: #fafafa;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    ::selection {
+      color: #ffffff;
+      background: #111111;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      padding: 56px 24px;
+      font-family: "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", Arial, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .page {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      padding-bottom: 28px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(24px, 3.6vw, 32px);
+      font-weight: 600;
+      line-height: 1.25;
+      letter-spacing: 0.01em;
+    }
+
+    .welcome {
+      margin: 10px 0 0;
+      font-size: 15px;
+      line-height: 1.7;
+      color: var(--muted);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px;
+    }
+
+    .item {
+      display: flex;
+      flex-direction: column;
+      padding: 24px;
+      background: var(--soft);
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      text-decoration: none;
+    }
+
+    .item-title {
+      display: inline-block;
+      align-self: flex-start;
+      color: var(--text);
+      font-size: 17px;
+      font-weight: 600;
+      line-height: 1.45;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-thickness: 1px;
+    }
+
+    .item-title::after {
+      content: "↗";
+      display: inline-block;
+      margin-left: 6px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      -webkit-text-decoration: none;
+    }
+
+    .item-note {
+      margin-top: 10px;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      white-space: pre-line;
+    }
+
+    footer {
+      margin-top: 48px;
+      padding-top: 20px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: 13px;
+      letter-spacing: 0.02em;
+      text-align: center;
+    }
+
+    a,
+    a:visited,
+    a:hover,
+    a:active,
+    a:focus {
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    @media (max-width: 720px) {
+      body {
+        padding: 40px 18px;
+      }
+
+      header {
+        padding-bottom: 22px;
+        margin-bottom: 28px;
+      }
+
+      .grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+
+      .item {
+        padding: 20px;
+        border-radius: 8px;
+      }
+
+      .item-title {
+        font-size: 16px;
+      }
+
+      .item-note {
+        font-size: 13.5px;
+        line-height: 1.65;
+        margin-top: 8px;
+      }
+
+      footer {
+        margin-top: 36px;
+        padding-top: 16px;
+      }
+    }
+
+    @media (max-width: 380px) {
+      body {
+        padding: 32px 14px;
+      }
+
+      .item {
+        padding: 16px;
+      }
+
+      .item-title {
+        font-size: 15px;
+      }
+
+      .item-note {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header>
+      <h1>GeKeCy-站点地图</h1>
+      <p class="welcome">欢迎来到 GeKeCy 的站点地图！要来点什么呢？</p>
+    </header>
+
+    <nav class="grid" aria-label="GeKeCy 站点导航">
+      <a class="item" href="https://gekecy.github.io/homepage" target="_blank" rel="noopener noreferrer">
+        <span class="item-title">GeKeCy 浏览器主页</span>
+        <span class="item-note">极简、可自定义、多搜索引擎、极速纯净的浏览器主页。
+极速启动，多引擎切换，懂你的网站导航。</span>
+      </a>
+
+      <a class="item" href="https://gekecy.github.io/source-viewer" target="_blank" rel="noopener noreferrer">
+        <span class="item-title">GeKeCy-网页查源</span>
+        <span class="item-note">查看 / 下载网页源代码的工具。
+要查找某个网站的源代码？这可能是你最好的归宿。</span>
+      </a>
+
+      <a class="item" href="https://gekecy.github.io/totp" target="_blank" rel="noopener noreferrer">
+        <span class="item-title">GeKeCy-TOTP验证码</span>
+        <span class="item-note">生成 TOTP / 2FA 六至八位动态验证码。
+纯本地计算，密钥永不离开设备，安全又省心。</span>
+      </a>
+
+      <a class="item" href="https://gekecy.github.io/random-selector" target="_blank" rel="noopener noreferrer">
+        <span class="item-title">GeKeCy-随机抽取</span>
+        <span class="item-note">概率随机的数字 / 字母抽取器。
+选择困难？救星来了。</span>
+      </a>
+    </nav>
+
+    <footer>
+      GeKeCy-Sitemap © 2026 &nbsp;·&nbsp; v0.1.10
+    </footer>
+  </main>
+</body>
+</html>
