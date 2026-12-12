@@ -1,130 +1,386 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
-
+<html lang="zh-CN" data-theme="light">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>404 Not Found</title>
-    <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff">
+<title>GeKeCy pages - 404</title>
+<script>
+  (function(){
+    try {
+      var t = localStorage.getItem('gkcy-theme');
+      if (t === 'dark' || t === 'light') {
+        document.documentElement.setAttribute('data-theme', t);
+      } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+        document.documentElement.setAttribute('data-theme', 'dark');
+      }
+    } catch(e){}
+  })();
+</script>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #111111;
+    --gray-1: #f5f5f5;
+    --gray-2: #e5e5e5;
+    --gray-3: #d4d4d4;
+    --gray-text: #737373;
+    --gray-text-2: #a3a3a3;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --btn-bg: #111111;
+    --btn-color: #ffffff;
+    --focus-border: #111111;
+    
+    /* Logo 浅色模式：纯正黑白灰，强调折角与圆盘的对比 */
+    --logo-disc: #EAEAEA;        /* 圆盘：明显的浅灰底色 */
+    --logo-dot-sm: #D0D0D0;      /* 散点：比圆盘略深 */
+    --logo-card-from: #FFFFFF;   /* 卡片上：纯白 */
+    --logo-card-to: #F7F7F7;     /* 卡片下：浅灰白，增强立体感 */
+    --logo-qmark: #828282;       /* 问号：你指定的精确色值 */
+    --logo-corner: #D4D4D4;      /* 折角：中灰色，与白卡片拉开层次 */
+    --logo-shadow: rgba(0, 0, 0, 0.08);
+  }
 
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-        }
+  [data-theme="dark"] {
+    --bg: #0b0b0c;
+    --ink: #f4f4f5;
+    --gray-1: #161618;
+    --gray-2: #27272a;
+    --gray-3: #3f3f46;
+    --gray-text: #a1a1aa;
+    --gray-text-2: #71717a;
+    --btn-bg: #27272a;
+    --btn-color: #f4f4f5;
+    --focus-border: #71717a;
+    
+    /* Logo 深色模式：周围放亮，问号柔和灰白 */
+    --logo-disc: #3F3F46;        /* 圆盘提亮 */
+    --logo-dot-sm: #52525B;      /* 散点提亮 */
+    --logo-card-from: #2D2D30;   /* 卡片提亮 */
+    --logo-card-to: #3F3F46;
+    --logo-qmark: #C4C4C8;       /* 不刺眼的灰白问号 */
+    --logo-corner: #52525B;      /* 折角进一步提亮，保持结构清晰 */
+    --logo-shadow: rgba(0, 0, 0, 0.8);
+  }
 
-        .container {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            justify-content: center;
-            gap: 16px;
-            padding: 16px;
-            text-align: center;
-            /* 整体在垂直居中基础上往上移一点，视觉更平衡 */
-            /* 在 -6vh 基础上再叠 4px，约 1 毫米多，想再多就调大这个 px */
-            transform: translateY(calc(-6vh - 4px));
-        }
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
-        .logo-container {
-            width: 168px;
-            height: 168px;
-        }
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gray-3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gray-text-2); }
 
-        .logo {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
+  html, body {
+    -webkit-text-size-adjust: 100%;
+    transition: background-color .25s, color .25s;
+  }
 
-        .text-container {
-            max-width: 400px;
-        }
+  ::selection { background: var(--ink); color: var(--bg); }
 
-        .title1 {
-            font-family: MiSans, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-            font-weight: 700;              /* 大标题需要更重的字重，400 太细 */
-            font-style: normal;            /* Regular 不是合法值，改为 normal */
-            font-size: clamp(48px, 12vw, 120px);  /* 响应式：手机 48px，桌面最大 120px */
-            line-height: 1.1;              /* 大字行高要收紧，22px 会太松 */
-            letter-spacing: -0.02em;       /* 大字略微负字距更紧实 */
-            text-align: center;
-            vertical-align: middle;
-            color: inherit;                /* 与副标同色，不单独指定 */
-            opacity: 0.7;
-            margin-bottom: 16px;
-        }
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    -webkit-font-smoothing: antialiased;
+    -webkit-overflow-scrolling: touch;
+  }
 
-        .title2 {
-            font-family: MiSans;
-            font-weight: 400;
-            font-style: normal;            /* Regular 不是合法值，改为 normal */
-            font-size: 14px;
-            line-height: 22px;
-            letter-spacing: 0%;
-            text-align: center;
-            vertical-align: middle;
-            opacity: 0.6;
-            margin-bottom: 4px;
-        }
+  .container {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 40px 24px 32px;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom, 0px));
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+  }
 
-        .continue-button {
-            margin: 12px auto 0;
-            background: linear-gradient(124.94deg, #191A1D 11.04%, #747689 96.98%, #191A1D 164.2%);
-            width: auto;
-            min-width: 220px;
-            height: 40px;
-            opacity: 1;
-            border-radius: 8px;
-            padding: 0 20px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            color: #F8FAFC;
-            text-decoration: none;
-            font-size: 14px;
-            font-weight: 400;
-            letter-spacing: 0;
-            white-space: nowrap;
-            transition: all 0.3s ease;
-        }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
 
-        .continue-button:hover {
-            background: linear-gradient(124.94deg, #2A2B2F 11.04%, #8A8B9E 96.98%, #2A2B2F 164.2%);
-            transform: translateY(-1px);
-            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-        }
-    </style>
+  .brand h1 {
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    line-height: 1.3;
+    color: var(--ink);
+  }
+  .brand .subtitle {
+    font-size: 13px;
+    color: var(--gray-text);
+    margin-top: 6px;
+    letter-spacing: 0.3px;
+    line-height: 1.5;
+  }
+
+  .theme-btn {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: 1px solid var(--gray-2);
+    border-radius: 50%;
+    color: var(--ink);
+    cursor: pointer;
+    transition: all .2s;
+  }
+  .theme-btn:hover { border-color: var(--gray-3); background: var(--gray-1); }
+  .theme-btn:focus { outline: none; }
+  .theme-btn:focus-visible { outline: 2px solid var(--focus-border); outline-offset: 2px; }
+  .theme-btn svg {
+    width: 18px; height: 18px;
+    fill: none; stroke: currentColor;
+    stroke-width: 2; stroke-linecap: round; stroke-linejoin: round;
+  }
+
+  main {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px 0;
+    padding-bottom: clamp(120px, 32vh, 380px);
+  }
+
+  .hero {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    width: 100%;
+    max-width: 620px;
+  }
+
+  /* Logo 容器 */
+  .logo-wrap {
+    width: 240px;
+    height: 240px;
+    margin-bottom: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  /* 内联 SVG 样式 */
+  .logo {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  
+  /* 卡片阴影 */
+  .card-group {
+    filter: drop-shadow(0px 6px 12px var(--logo-shadow));
+    transition: filter .25s;
+  }
+
+  .title1 {
+    font-size: clamp(40px, 8.5vw, 72px);
+    font-weight: 700;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    white-space: nowrap;
+    margin-bottom: 20px;
+  }
+
+  .title2 {
+    font-size: 14px;
+    line-height: 22px;
+    color: var(--gray-text);
+    max-width: 480px;
+  }
+  .title2 + .title2 {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--gray-text-2);
+  }
+
+  .continue-button {
+    margin-top: 32px;
+    height: 40px;
+    padding: 0 22px;
+    min-width: 220px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    font-size: 13px;
+    font-weight: 500;
+    font-family: var(--sans);
+    color: var(--btn-color);
+    background: var(--btn-bg);
+    border: 1px solid var(--btn-bg);
+    border-radius: 8px;
+    text-decoration: none;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: opacity .15s, background-color .25s, color .25s;
+  }
+  .continue-button svg {
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .continue-button:hover { opacity: .82; }
+  .continue-button:active { transform: scale(.97); }
+  .continue-button:focus { outline: none; }
+  .continue-button:focus-visible { outline: 2px solid var(--focus-border); outline-offset: 2px; }
+
+  @media (max-width: 640px) {
+    .container {
+      padding: 28px 16px 24px;
+      padding-bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+    }
+    .brand h1 { font-size: 18px; }
+    .brand .subtitle { font-size: 12px; margin-top: 4px; }
+    .theme-btn { width: 34px; height: 34px; }
+    .theme-btn svg { width: 16px; height: 16px; }
+
+    main {
+      padding-bottom: clamp(80px, 20vh, 180px);
+    }
+    .logo-wrap {
+      width: 184px;
+      height: 184px;
+      margin-bottom: 30px;
+    }
+    .title1 { margin-bottom: 16px; }
+    .title2 { font-size: 13px; line-height: 21px; }
+    .title2 + .title2 { font-size: 12px; }
+    .continue-button { margin-top: 26px; }
+  }
+</style>
 </head>
-
 <body>
-    <div class="container">
-        <!-- Logo：SVG Base64 内嵌，不依赖外部链接 -->
-        <div class="logo-container">
-            <img src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMTY4IiBoZWlnaHQ9IjE2OCIgdmlld0JveD0iMCAwIDE2OCAxNjgiIGZpbGw9Im5vbmUiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+CjxnIGNsaXAtcGF0aD0idXJsKCNjbGlwMF8yMDY0XzEyMikiPgo8cmVjdCB3aWR0aD0iMTY4IiBoZWlnaHQ9IjE2OCIgZmlsbD0id2hpdGUiLz4KPHJlY3QgeD0iMjAiIHk9IjIwIiB3aWR0aD0iMTI4IiBoZWlnaHQ9IjEyOCIgcng9IjY0IiBmaWxsPSIjRTRFOUY0Ii8+CjxjaXJjbGUgY3g9IjI0IiBjeT0iMTMxIiByPSI2IiBmaWxsPSIjRTRFOUY0Ii8+CjxjaXJjbGUgY3g9IjE3LjUiIGN5PSIxMDguNSIgcj0iMi41IiBmaWxsPSIjRTBFNkYxIi8+CjxjaXJjbGUgY3g9IjE0NyIgY3k9IjM2IiByPSI2IiBmaWxsPSIjRTRFOUY0Ii8+CjxjaXJjbGUgY3g9IjE1NiIgY3k9IjU1IiByPSIzIiBmaWxsPSIjRTBFNkYxIi8+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIwX2RfMjA2NF8xMjIpIj4KPHBhdGggZD0iTTE1LjM3MjggNTkuOTQwM0MxNC40ODE0IDU3LjMxODUgMTUuODkwNyA1NC40NzE1IDE4LjUxNiA1My41OTA1TDYyLjU0MzIgMzguODE3MUw4OC4wMzMgNTAuNTk4NUwxMTAuMjk2IDExNi42MjFDMTExLjE3NiAxMTkuMjMzIDEwOS43NzcgMTIyLjA2NSAxMDcuMTY3IDEyMi45NTJMNDguODIyMyAxNDIuNzlDNDYuMjA3OSAxNDMuNjc4IDQzLjM2NzkgMTQyLjI4IDQyLjQ3OSAxMzkuNjY1TDE1LjM3MjggNTkuOTQwM1oiIGZpbGw9InVybCgjcGFpbnQwX2xpbmVhcl8yMDY0XzEyMikiLz4KPHBhdGggZD0iTTYwLjE2NzcgOTEuMTYwMUM1OS42NzA3IDkwLjEzNjggNTkuNDMzIDg5LjE3NDUgNTkuNDU0MyA4OC4yNzNDNTkuNTAyNCA4Ny4zNjI1IDU5LjY5OCA4Ni40OTEyIDYwLjA0MSA4NS42NTkzQzYwLjQxMDggODQuODE4MiA2MC44NTIyIDg0LjAxMjQgNjEuMzY1MiA4My4yNDE5QzYxLjkwNDkgODIuNDYyMyA2Mi4zOTU3IDgxLjcxNDIgNjIuODM3NiA4MC45OTc2QzYzLjMwNjIgODAuMjcyIDYzLjY1IDc5LjU3MzggNjMuODY5MSA3OC45MDMyQzY0LjA4ODIgNzguMjMyNiA2NC4wODg4IDc3LjU3NjcgNjMuODcwNyA3Ni45MzU1QzYzLjU5ODIgNzYuMTM0IDYzLjE2NjIgNzUuNTIwOCA2Mi41NzQ3IDc1LjA5NkM2MS45ODMyIDc0LjY3MTIgNjEuMjUgNzQuNDQzNiA2MC4zNzUzIDc0LjQxMzFDNTkuNTI3MyA3NC4zNzM2IDU4LjU2OSA3NC41MzU1IDU3LjUwMDMgNzQuODk4OEM1Ni4yNzEzIDc1LjMxNjcgNTUuMjQgNzUuOTY1NCA1NC40MDY0IDc2Ljg0NDlDNTMuNTcyOCA3Ny43MjQ0IDUyLjgzODkgNzguODUzMiA1Mi4yMDQ2IDgwLjIzMTNMNDcuODgyOCA3OC4zMDI5QzQ4LjY2NTYgNzYuMzk3NCA0OS43NzU1IDc0LjcwODYgNTEuMjEyMyA3My4yMzY1QzUyLjY2NjggNzEuNzI4NSA1NC40NDk0IDcwLjYxNTggNTYuNTYwMSA2OS44OTgxQzU4LjUxMDUgNjkuMjM1IDYwLjMzMzcgNjguOTQzIDYyLjAyOTcgNjkuMDIyMUM2My43NTI0IDY5LjA5MjEgNjUuMjQ1NiA2OS41ODI5IDY2LjUwOTQgNzAuNDk0NUM2Ny43OTA3IDcxLjM3MDMgNjguNzM1NyA3Mi43MDMyIDY5LjM0NDMgNzQuNDkzM0M2OS42ODA0IDc1LjQ4MTggNjkuNzYxOSA3Ni40MjI4IDY5LjU4ODggNzcuMzE2MkM2OS40MzMzIDc4LjE3MzkgNjkuMTIxNSA3OS4wMTAxIDY4LjY1MzQgNzkuODI1QzY4LjIwMyA4MC42MDQxIDY3LjcwNzkgODEuMzgzNCA2Ny4xNjgyIDgyLjE2M0M2Ni42MTk0IDgyLjkxNTkgNjYuMTMzMSA4My42Nzc0IDY1LjcwOTQgODQuNDQ3NEM2NS4yODU3IDg1LjIxNzQgNjUuMDE4MiA4Ni4wMDg3IDY0LjkwNzEgODYuODIxNUM2NC43OTU5IDg3LjYzNDIgNjQuOTM5NCA4OC40OTQ1IDY1LjMzNzUgODkuNDAyNEw2MC4xNjc3IDkxLjE2MDFaTTY2LjM5NzEgMTAwLjkzNUM2NS4zODE4IDEwMS4yOCA2NC40MjY3IDEwMS4yMzIgNjMuNTMxNiAxMDAuNzkxQzYyLjYzNjYgMTAwLjM1IDYyLjAxNjUgOTkuNjIyMyA2MS42NzEzIDk4LjYwN0M2MS4zMTcgOTcuNTY1IDYxLjM2MDMgOTYuNTk2NSA2MS44MDEyIDk1LjcwMTVDNjIuMjQyIDk0LjgwNjUgNjIuOTcgOTQuMTg2NCA2My45ODUzIDkzLjg0MTJDNjUuMDAwNiA5My40OTYgNjUuOTU1NyA5My41NDM4IDY2Ljg1MDcgOTMuOTg0N0M2Ny43NDU4IDk0LjQyNTUgNjguMzcwNCA5NS4xNjY5IDY4LjcyNDcgOTYuMjA4OUM2OS4wNjk5IDk3LjIyNDIgNjkuMDIyMSA5OC4xNzkzIDY4LjU4MTIgOTkuMDc0M0M2OC4xNDA0IDk5Ljk2OTQgNjcuNDEyMyAxMDAuNTg5IDY2LjM5NzEgMTAwLjkzNVoiIGZpbGw9IiM2RjdDOTUiLz4KPHBhdGggZD0iTTg4LjI2NTQgNTAuNjY5NUw2Mi40NjI5IDM4LjU2MDFMNjcuMjE3NiA1Mi41NDQ1QzY4LjEwNjUgNTUuMTU5IDcwLjk0NjUgNTYuNTU3OCA3My41NjA5IDU1LjY2ODlMODguMjY1NCA1MC42Njk1WiIgZmlsbD0iI0M0Q0NEQyIvPgo8L2c+CjxnIGZpbHRlcj0idXJsKCNmaWx0ZXIxX2RfMjA2NF8xMjIpIj4KPHBhdGggZD0iTTg3LjMzMTggMzYuMDExNEM4OC4wMjAxIDMzLjMyOTEgOTAuNzU3NSAzMS43MTcxIDkzLjQzNyAzMi40MTYxTDE0MC43MDcgNDQuNzQ3NEwxNTYuMjk1IDY5LjY3MTFMMTM3LjkyOCAxNDAuNTAzQzEzNy4yMzYgMTQzLjE3MSAxMzQuNTE2IDE0NC43NzYgMTMxLjg0NiAxNDQuMDkxTDY4LjkwMzYgMTI3LjkzOUM2Ni4yMjg5IDEyNy4yNTMgNjQuNjE3IDEyNC41MjggNjUuMzAzNCAxMjEuODUzTDg3LjMzMTggMzYuMDExNFoiIGZpbGw9InVybCgjcGFpbnQxX2xpbmVhcl8yMDY0XzEyMikiLz4KPHBhdGggZD0iTTEwNS41MzggOTUuNDY1M0MxMDUuNjg5IDk0LjI4NCAxMDYuMDMxIDkzLjMwNDUgMTA2LjU2NiA5Mi41MjY4QzEwNy4xMyA5MS43NTY1IDEwNy44MDEgOTEuMTA1IDEwOC41NzggOTAuNTcyNUMxMDkuMzgzIDkwLjA0NzMgMTEwLjIzMiA4OS41OTQgMTExLjEyMyA4OS4yMTI2QzExMi4wNDIgODguODM4NiAxMTIuOTAxIDg4LjQ2NDEgMTEzLjY5OCA4OC4wODk0QzExNC41MjUgODcuNzIxOSAxMTUuMjI2IDg3LjMwNzEgMTE1LjgwMiA4Ni44NDVDMTE2LjM3OCA4Ni4zODI4IDExNi43NTQgODUuODA4MyAxMTYuOTMgODUuMTIxNkMxMTcuMTUxIDg0LjI2MzEgMTE3LjEyMyA4My40Nzg0IDExNi44NDggODIuNzY3M0MxMTYuNTczIDgyLjA1NjMgMTE2LjA2MSA4MS40MzY5IDExNS4zMTIgODAuOTA5MkMxMTQuNTkyIDgwLjM4ODggMTEzLjY1OSA3OS45ODE4IDExMi41MTQgNzkuNjg4QzExMS4xOTggNzkuMzUwMyAxMDkuOTIzIDc5LjMyOCAxMDguNjg5IDc5LjYyMTNDMTA3LjQ1NSA3OS45MTQ1IDEwNi4xNjUgODAuNDgzMyAxMDQuODIgODEuMzI3NkwxMDIuMTM3IDc3LjE2MjNDMTAzLjkxNSA3NS45NDEgMTA1Ljg1NCA3NS4wOTY4IDEwNy45NTcgNzQuNjI5OEMxMTAuMDk1IDc0LjE0MTUgMTEyLjI5NCA3NC4xODc0IDExNC41NTUgNzQuNzY3NUMxMTYuNjQ0IDc1LjMwMzYgMTE4LjQwOSA3Ni4wOTIgMTE5Ljg1IDc3LjEzMjdDMTIxLjMxOSA3OC4xODA4IDEyMi4zNDYgNzkuNDY2MiAxMjIuOTMyIDgwLjk4ODhDMTIzLjU1MyA4Mi40OTAyIDEyMy42MTcgODQuMTk5NSAxMjMuMTI1IDg2LjExNjdDMTIyLjg1NCA4Ny4xNzU0IDEyMi4zODYgODguMDQ2NiAxMjEuNzIzIDg4LjczMDRDMTIxLjA5NSA4OS4zOTI4IDEyMC4zNDMgODkuOTQ3IDExOS40NjYgOTAuMzkzQzExOC42MjUgOTAuODE3NyAxMTcuNzQ1IDkxLjIxNyAxMTYuODI2IDkxLjU5MTFDMTE1LjkxMyA5MS45MzY1IDExNS4wNTEgOTIuMzI1MiAxMTQuMjM5IDkyLjc1NzJDMTEzLjQyNyA5My4xODkyIDExMi43MzkgOTMuNzI5NSAxMTIuMTc2IDk0LjM3OEMxMTEuNjEzIDk1LjAyNjYgMTExLjI0NiA5NS44NjI2IDExMS4wNzUgOTYuODg2MkwxMDUuNTM4IDk1LjQ2NTNaTTEwNS4zOTggMTA3LjU5OUMxMDQuMzExIDEwNy4zMiAxMDMuNTAxIDEwNi43MzEgMTAyLjk2OSAxMDUuODMyQzEwMi40MzcgMTA0LjkzMyAxMDIuMzExIDEwMy45MzkgMTAyLjU5IDEwMi44NTJDMTAyLjg3NiAxMDEuNzM2IDEwMy40NjkgMTAwLjkxMiAxMDQuMzY4IDEwMC4zOEMxMDUuMjY3IDk5Ljg0ODcgMTA2LjI2IDk5LjcyMjMgMTA3LjM0OCAxMDAuMDAxQzEwOC40MzUgMTAwLjI4IDEwOS4yNDQgMTAwLjg2OSAxMDkuNzc2IDEwMS43NjhDMTEwLjMwOCAxMDIuNjY3IDExMC40MzEgMTAzLjY3NSAxMTAuMTQ0IDEwNC43OTFDMTA5Ljg2NSAxMDUuODc4IDEwOS4yNzYgMTA2LjY4OCAxMDguMzc3IDEwNy4yMTlDMTA3LjQ3OCAxMDcuNzUxIDEwNi40ODUgMTA3Ljg3OCAxMDUuMzk4IDEwNy41OTlaIiBmaWxsPSIjNkY3Qzk1Ii8+CjxwYXRoIGQ9Ik0xNTYuNDU3IDY5Ljg2NjdMMTQwLjc4MyA0NC40NzY2TDEzNi44ODEgNTkuNjgxMkMxMzYuMTk1IDYyLjM1NiAxMzcuODA3IDY1LjA4MDcgMTQwLjQ4MSA2NS43NjcxTDE1Ni40NTcgNjkuODY2N1oiIGZpbGw9IiNDNENDREMiLz4KPC9nPgo8L2c+CjxkZWZzPgo8ZmlsdGVyIGlkPSJmaWx0ZXIwX2RfMjA2NF8xMjIiIHg9Ii0wLjg5NDc3NSIgeT0iMjYuNTYwMSIgd2lkdGg9IjEyNy40NTQiIGhlaWdodD0iMTM2LjQ5NyIgZmlsdGVyVW5pdHM9InVzZXJTcGFjZU9uVXNlIiBjb2xvci1pbnRlcnBvbGF0aW9uLWZpbHRlcnM9InNSR0IiPgo8ZmVGbG9vZCBmbG9vZC1vcGFjaXR5PSIwIiByZXN1bHQ9IkJhY2tncm91bmRJbWFnZUZpeCIvPgo8ZmVDb2xvck1hdHJpeCBpbj0iU291cmNlQWxwaGEiIHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAxMjcgMCIgcmVzdWx0PSJoYXJkQWxwaGEiLz4KPGZlT2Zmc2V0IGR5PSI0Ii8+CjxmZUdhdXNzaWFuQmx1ciBzdGREZXZpYXRpb249IjgiLz4KPGZlQ29tcG9zaXRlIGluMj0iaGFyZEFscGhhIiBvcGVyYXRvcj0ib3V0Ii8+CjxmZUNvbG9yTWF0cml4IHR5cGU9Im1hdHJpeCIgdmFsdWVzPSIwIDAgMCAwIDAuNzY4NjI3IDAgMCAwIDAgMC44IDAgMCAwIDAgMC44NjI3NDUgMCAwIDAgMSAwIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW4yPSJCYWNrZ3JvdW5kSW1hZ2VGaXgiIHJlc3VsdD0iZWZmZWN0MV9kcm9wU2hhZG93XzIwNjRfMTIyIi8+CjxmZUJsZW5kIG1vZGU9Im5vcm1hbCIgaW49IlNvdXJjZUdyYXBoaWMiIGluMj0iZWZmZWN0MV9kcm9wU2hhZG93XzIwNjRfMTIyIiByZXN1bHQ9InNoYXBlIi8+CjwvZmlsdGVyPgo8ZmlsdGVyIGlkPSJmaWx0ZXIxX2RfMjA2NF8xMjIiIHg9IjQ5LjE0NTMiIHk9IjIwLjI1MjkiIHdpZHRoPSIxMjMuMzEyIiBoZWlnaHQ9IjE0My45OTYiIGZpbHRlclVuaXRzPSJ1c2VyU3BhY2VPblVzZSIgY29sb3ItaW50ZXJwb2xhdGlvbi1maWx0ZXJzPSJzUkdCIj4KPGZlRmxvb2QgZmxvb2Qtb3BhY2l0eT0iMCIgcmVzdWx0PSJCYWNrZ3JvdW5kSW1hZ2VGaXgiLz4KPGZlQ29sb3JNYXRyaXggaW49IlNvdXJjZUFscGhhIiB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMCAwIDAgMTI3IDAiIHJlc3VsdD0iaGFyZEFscGhhIi8+CjxmZU9mZnNldCBkeT0iNCIvPgo8ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSI4Ii8+CjxmZUNvbXBvc2l0ZSBpbjI9ImhhcmRBbHBoYSIgb3BlcmF0b3I9Im91dCIvPgo8ZmVDb2xvck1hdHJpeCB0eXBlPSJtYXRyaXgiIHZhbHVlcz0iMCAwIDAgMCAwLjc2ODYyNyAwIDAgMCAwIDAuOCAwIDAgMCAwIDAuODYyNzQ1IDAgMCAwIDEgMCIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluMj0iQmFja2dyb3VuZEltYWdlRml4IiByZXN1bHQ9ImVmZmVjdDFfZHJvcFNoYWRvd18yMDY0XzEyMiIvPgo8ZmVCbGVuZCBtb2RlPSJub3JtYWwiIGluPSJTb3VyY2VHcmFwaGljIiBpbjI9ImVmZmVjdDFfZHJvcFNoYWRvd18yMDY0XzEyMiIgcmVzdWx0PSJzaGFwZSIvPgo8L2ZpbHRlcj4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDBfbGluZWFyXzIwNjRfMTIyIiB4MT0iNjkuNDgxMiIgeTE9IjQ0LjE1MDMiIHgyPSI3Ny45ODg5IiB5Mj0iMTMyLjg3MiIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRjRGNkY4Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0id2hpdGUiLz4KPC9saW5lYXJHcmFkaWVudD4KPGxpbmVhckdyYWRpZW50IGlkPSJwYWludDFfbGluZWFyXzIwNjRfMTIyIiB4MT0iMTQzLjczMSIgeTE9IjUzLjM5NDYiIHgyPSIxMDAuMzY5IiB5Mj0iMTM2LjAxMyIgZ3JhZGllbnRVbml0cz0idXNlclNwYWNlT25Vc2UiPgo8c3RvcCBzdG9wLWNvbG9yPSIjRjRGNkY4Ii8+CjxzdG9wIG9mZnNldD0iMSIgc3RvcC1jb2xvcj0id2hpdGUiLz4KPC9saW5lYXJHcmFkaWVudD4KPGNsaXBQYXRoIGlkPSJjbGlwMF8yMDY0XzEyMiI+CjxyZWN0IHdpZHRoPSIxNjgiIGhlaWdodD0iMTY4IiBmaWxsPSJ3aGl0ZSIvPgo8L2NsaXBQYXRoPgo8L2RlZnM+Cjwvc3ZnPgo=" alt="404 Logo" class="logo" />
-        </div>
+<div class="container">
 
-        <!-- 文字 -->
-        <div class="text-container">
-            <p class="title1">
-                404 Not Found
-            </p>
-            <p class="title2">
-                 Sorry, This Page or File Does Not Exist
-            </p>
-            <p class="title2">
-                 抱歉，页面或文件不存在
-            </p>
-            <a class="continue-button" href="https://gekecy.github.io/">Go back to the GeKeCy Sitemap</a>
-        </div>
+  <header>
+    <div class="brand">
+      <h1>GeKeCy pages - 404</h1>
+      <p class="subtitle">页面不存在 · Page not found</p>
     </div>
-</body>
+    <button class="theme-btn" id="themeBtn" aria-label="切换深浅色模式">
+      <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+    </button>
+  </header>
 
+  <main>
+    <div class="hero">
+      <div class="logo-wrap">
+        <svg class="logo" viewBox="0 0 168 168" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+                <linearGradient id="card1-grad" x1="69.4812" y1="44.1503" x2="77.9889" y2="132.872" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="var(--logo-card-from)" />
+                    <stop offset="1" stop-color="var(--logo-card-to)" />
+                </linearGradient>
+                <linearGradient id="card2-grad" x1="143.731" y1="53.3946" x2="100.369" y2="136.013" gradientUnits="userSpaceOnUse">
+                    <stop stop-color="var(--logo-card-from)" />
+                    <stop offset="1" stop-color="var(--logo-card-to)" />
+                </linearGradient>
+            </defs>
+
+            <!-- 底盘与散点 -->
+            <rect x="20" y="20" width="128" height="128" rx="64" fill="var(--logo-disc)" />
+            <circle cx="24" cy="131" r="6" fill="var(--logo-disc)" />
+            <circle cx="17.5" cy="108.5" r="2.5" fill="var(--logo-dot-sm)" />
+            <circle cx="147" cy="36" r="6" fill="var(--logo-disc)" />
+            <circle cx="156" cy="55" r="3" fill="var(--logo-dot-sm)" />
+
+            <!-- 左侧卡片 -->
+            <g class="card-group">
+                <path d="M15.3728 59.9403C14.4814 57.3185 15.8907 54.4715 18.516 53.5905L62.5432 38.8171L88.033 50.5985L110.296 116.621C111.176 119.233 109.777 122.065 107.167 122.952L48.8223 142.79C46.2079 143.678 43.3679 142.28 42.479 139.665L15.3728 59.9403Z" fill="url(#card1-grad)" />
+                <path d="M60.1677 91.1601C59.6707 90.1368 59.433 89.1745 59.4543 88.273C59.5024 87.3625 59.698 86.4912 60.041 85.6593C60.4108 84.8182 60.8522 84.0124 61.3652 83.2419C61.9049 82.4623 62.3957 81.7142 62.8376 80.9976C63.3062 80.272 63.65 79.5738 63.8691 78.9032C64.0882 78.2326 64.0888 77.5767 63.8707 76.9355C63.5982 76.134 63.1662 75.5208 62.5747 75.096C61.9832 74.6712 61.25 74.4436 60.3753 74.4131C59.5273 74.3736 58.569 74.5355 57.5003 74.8988C56.2713 75.3167 55.24 75.9654 54.4064 76.8449C53.5728 77.7244 52.8389 78.8532 52.2046 80.2313L47.8828 78.3029C48.6656 76.3974 49.7755 74.7086 51.2123 73.2365C52.6668 71.7285 54.4494 70.6158 56.5601 69.8981C58.5105 69.235 60.3337 68.943 62.0297 69.0221C63.7524 69.0921 65.2456 69.5829 66.5094 70.4945C67.7907 71.3703 68.7357 72.7032 69.3443 74.4933C69.6804 75.4818 69.7619 76.4228 69.5888 77.3162C69.4333 78.1739 69.1215 79.0101 68.6534 79.825C68.203 80.6041 67.7079 81.3834 67.1682 82.163C66.6194 82.9159 66.1331 83.6774 65.7094 84.4474C65.2857 85.2174 65.0182 86.0087 64.9071 86.8215C64.7959 87.6342 64.9394 88.4945 65.3375 89.4024L60.1677 91.1601ZM66.3971 100.935C65.3818 101.28 64.4267 101.232 63.5316 100.791C62.6366 100.35 62.0165 99.6223 61.6713 98.607C61.317 97.565 61.3603 96.5965 61.8012 95.7015C62.242 94.8065 62.97 94.1864 63.9853 93.8412C65.0006 93.496 65.9557 93.5438 66.8507 93.9847C67.7458 94.4255 68.3704 95.1669 68.7247 96.2089C69.0699 97.2242 69.0221 98.1793 68.5812 99.0743C68.1404 99.9694 67.4123 100.589 66.3971 100.935Z" fill="var(--logo-qmark)" />
+                <path d="M88.2654 50.6695L62.4629 38.5601L67.2176 52.5445C68.1065 55.159 70.9465 56.5578 73.5609 55.6689L88.2654 50.6695Z" fill="var(--logo-corner)" />
+            </g>
+
+            <!-- 右侧卡片 -->
+            <g class="card-group">
+                <path d="M87.3318 36.0114C88.0201 33.3291 90.7575 31.7171 93.437 32.4161L140.707 44.7474L156.295 69.6711L137.928 140.503C137.236 143.171 134.516 144.776 131.846 144.091L68.9036 127.939C66.2289 127.253 64.617 124.528 65.3034 121.853L87.3318 36.0114Z" fill="url(#card2-grad)" />
+                <path d="M105.538 95.4653C105.689 94.284 106.031 93.3045 106.566 92.5268C107.13 91.7565 107.801 91.105 108.578 90.5725C109.383 90.0473 110.232 89.594 111.123 89.2126C112.042 88.8386 112.901 88.4641 113.698 88.0894C114.525 87.7219 115.226 87.3071 115.802 86.845C116.378 86.3828 116.754 85.8083 116.93 85.1216C117.151 84.2631 117.123 83.4784 116.848 82.7673C116.573 82.0563 116.061 81.4369 115.312 80.9092C114.592 80.3888 113.659 79.9818 112.514 79.688C111.198 79.3503 109.923 79.328 108.689 79.6213C107.455 79.9145 106.165 80.4833 104.82 81.3276L102.137 77.1623C103.915 75.941 105.854 75.0968 107.957 74.6298C110.095 74.1415 112.294 74.1874 114.555 74.7675C116.644 75.3036 118.409 76.092 119.85 77.1327C121.319 78.1808 122.346 79.4662 122.932 80.9888C123.553 82.4902 123.617 84.1995 123.125 86.1167C122.854 87.1754 122.386 88.0466 121.723 88.7304C121.095 89.3928 120.343 89.947 119.466 90.393C118.625 90.8177 117.745 91.217 116.826 91.5911C115.913 91.9365 115.051 92.3252 114.239 92.7572C113.427 93.1892 112.739 93.7295 112.176 94.378C111.613 95.0266 111.246 95.8626 111.075 96.8862L105.538 95.4653ZM105.398 107.599C104.311 107.32 103.501 106.731 102.969 105.832C102.437 104.933 102.311 103.939 102.59 102.852C102.876 101.736 103.469 100.912 104.368 100.38C105.267 99.8487 106.26 99.7223 107.348 100.001C108.435 100.28 109.244 100.869 109.776 101.768C110.308 102.667 110.431 103.675 110.144 104.791C109.865 105.878 109.276 106.688 108.377 107.219C107.478 107.751 106.485 107.878 105.398 107.599Z" fill="var(--logo-qmark)" />
+                <path d="M156.457 69.8667L140.783 44.4766L136.881 59.6812C136.195 62.356 137.807 65.0807 140.481 65.7671L156.457 69.8667Z" fill="var(--logo-corner)" />
+            </g>
+        </svg>
+      </div>
+
+      <h2 class="title1">404 Not Found</h2>
+
+      <p class="title2">我们没有找到该页面，点击下方按钮进入 GeKeCy 导航</p>
+      <p class="title2">We couldn't find the page you're looking for. Click the button below to browse the GeKeCy sitemap.</p>
+
+      <a class="continue-button" href="https://gekecy.github.io/">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <span>Go back to the GeKeCy Sitemap</span>
+      </a>
+    </div>
+  </main>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var themeBtn = document.getElementById('themeBtn');
+  var themeIcon = document.getElementById('themeIcon');
+  var metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+  var moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  var sunIcon = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+
+  function applyTheme(theme, persist) {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (theme === 'dark') {
+      themeIcon.innerHTML = sunIcon;
+      if (metaThemeColor) metaThemeColor.setAttribute('content', '#0b0b0c');
+    } else {
+      themeIcon.innerHTML = moonIcon;
+      if (metaThemeColor) metaThemeColor.setAttribute('content', '#ffffff');
+    }
+    if (persist) {
+      try { localStorage.setItem('gkcy-theme', theme); } catch(e){}
+    }
+  }
+
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('gkcy-theme'); } catch(e){}
+  var systemDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+  applyTheme(savedTheme || (systemDark ? 'dark' : 'light'), false);
+
+  themeBtn.addEventListener('click', function() {
+    var current = document.documentElement.getAttribute('data-theme');
+    applyTheme(current === 'dark' ? 'light' : 'dark', true);
+  });
+
+  if (window.matchMedia) {
+    var mq = window.matchMedia('(prefers-color-scheme: dark)');
+    mq.addEventListener('change', function(e) {
+      var saved = null;
+      try { saved = localStorage.getItem('gkcy-theme'); } catch(err){}
+      if (!saved) applyTheme(e.matches ? 'dark' : 'light', false);
+    });
+  }
+
+})();
+</script>
+</body>
 </html>
