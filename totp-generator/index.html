@@ -1,1 +1,1248 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+<meta name="theme-color" content="#ffffff">
+<title>GeKeCy-TOTP验证码</title>
+<style>
+  :root {
+    --bg: #ffffff;
+    --ink: #111111;
+    --gray-1: #f5f5f5;
+    --gray-2: #e5e5e5;
+    --gray-3: #d4d4d4;
+    --gray-text: #737373;
+    --gray-text-2: #a3a3a3;
+    --green: #117a54;
+    --red: #dc2626;
+    --yellow: #d97706;
+    --radius: 10px;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+    --shadow-dd: 0 12px 34px -18px rgba(0, 0, 0, 0.28);
+    --bg-input: #ffffff;
+    --bg-summary: #fafafa;
+    --btn-bg: #111111;
+    --btn-color: #ffffff;
+    --focus-border: #111111;
+  }
 
+  [data-theme="dark"] {
+    --bg: #0b0b0c;
+    --ink: #f4f4f5;
+    --gray-1: #161618;
+    --gray-2: #27272a;
+    --gray-3: #3f3f46;
+    --gray-text: #a1a1aa;
+    --gray-text-2: #71717a;
+    --green: #34d399;
+    --red: #f87171;
+    --yellow: #fbbf24;
+    --shadow-dd: 0 12px 34px -18px rgba(0, 0, 0, 0.8);
+    --bg-input: #0b0b0c;
+    --bg-summary: #161618;
+    
+    --btn-bg: #27272a;
+    --btn-color: #f4f4f5;
+    --focus-border: #71717a;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gray-3); border-radius: 4px; }
+  ::-webkit-scrollbar-thumb:hover { background: var(--gray-text-2); }
+
+  html, body {
+    user-select: none; -webkit-user-select: none; -moz-user-select: none; -ms-user-select: none;
+    -webkit-text-size-adjust: 100%;
+    transition: background-color .25s, color .25s;
+  }
+  
+  ::selection { background: var(--ink); color: var(--bg); }
+  
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .container { max-width: 1040px; margin: 0 auto; padding: 48px 24px 64px; padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
+
+  /* 顶部与标题 */
+  header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 36px;
+  }
+  header h1 { font-size: 24px; font-weight: 700; letter-spacing: 0.5px; line-height: 1.3; }
+  .subtitle { font-size: 13px; color: var(--gray-text); margin-top: 6px; letter-spacing: 0.5px; }
+  
+  /* 主题切换按钮圆形 */
+  .theme-btn {
+    width: 38px; height: 38px; flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    background: transparent; border: 1px solid var(--gray-2); border-radius: 50%;
+    color: var(--ink); cursor: pointer; transition: all .2s;
+  }
+  .theme-btn:hover { border-color: var(--gray-3); background: var(--gray-1); }
+  .theme-btn svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* ==================== 双列布局 ==================== */
+  .tools-grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 24px;
+    margin-bottom: 28px;
+  }
+
+  .panel { 
+    border: 1px solid var(--gray-2); border-radius: var(--radius); background: var(--bg); overflow: hidden; transition: border-color .25s; 
+    display: flex; flex-direction: column;
+  }
+  .card-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 16px 20px; border-bottom: 1px solid var(--gray-2); background: var(--bg); transition: border-color .25s;
+  }
+  .card-title { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600; color: var(--ink); }
+  .card-title svg { width: 16px; height: 16px; stroke: var(--ink); fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  
+  .panel-body { padding: 20px; flex: 1; display: flex; flex-direction: column; }
+
+  /* 表单元素 */
+  .input {
+    width: 100%; padding: 0 14px; font-size: 15px; font-family: var(--mono);
+    border: 1px solid var(--gray-3); border-radius: 8px; outline: none;
+    transition: border-color .15s, background-color .25s; background: var(--bg-input); color: var(--ink);
+    -webkit-appearance: none; appearance: none;
+    user-select: text; -webkit-user-select: text; -moz-user-select: text; -ms-user-select: text;
+  }
+  
+  /* 输入框高度调整为刚好容纳三行文字（约 100px） */
+  .input.textarea { height: 100px; padding: 12px 14px; resize: none; line-height: 1.5; }
+  
+  .input::placeholder { color: var(--gray-text-2); font-family: var(--sans); }
+  .input:focus { border-color: var(--focus-border); }
+
+  input[type="number"].input { height: 42px; font-size: 14px; font-family: var(--sans); }
+
+  .opts-row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .opt-cell .field-label { display: block; font-size: 12px; font-weight: 600; color: var(--ink); margin-bottom: 8px; }
+
+  .btn-primary {
+    height: 38px; padding: 0 18px; font-size: 13px; font-weight: 500;
+    border: 1px solid var(--btn-bg); border-radius: 8px; background: var(--btn-bg); color: var(--btn-color);
+    cursor: pointer; transition: opacity .15s, background-color .25s, color .25s; 
+    display: inline-flex; align-items: center; justify-content: center; gap: 7px; flex: none; white-space: nowrap;
+    -webkit-appearance: none; appearance: none; font-family: var(--sans);
+  }
+  .btn-primary svg { width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .btn-primary:hover:not(:disabled) { opacity: .82; }
+  .btn-primary:active:not(:disabled) { transform: scale(.97); }
+  .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+
+  .btn-primary.ghost { background: transparent; color: var(--ink); border-color: var(--gray-3); }
+  .btn-primary.ghost:hover:not(:disabled) { background: var(--gray-1); opacity: 1; }
+
+  .error-msg {
+    margin-top: 14px; border: 1px solid var(--red); background: transparent; color: var(--red);
+    padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; word-break: break-word;
+  }
+  .warning-msg {
+    margin-top: 14px; border: 1px solid var(--yellow); background: transparent; color: var(--yellow);
+    padding: 10px 12px; border-radius: 8px; font-size: 13px; line-height: 1.5; word-break: break-word;
+  }
+
+  /* 输出区 */
+  .status-tag { font-size: 12px; font-family: var(--mono); color: var(--gray-text); letter-spacing: 0.3px; }
+  .status-tag.active { color: var(--ink); font-weight: 600; }
+
+  .out-block { padding: 20px; border-bottom: 1px solid var(--gray-2); transition: border-color .25s; }
+  .out-block:last-child { border-bottom: none; }
+
+  .code-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+  .code-label { font-size: 13px; font-weight: 500; color: var(--gray-text); }
+  
+  .copy-btn {
+    height: 28px; padding: 0 12px; font-size: 12px;
+    border: 1px solid var(--gray-3); border-radius: 6px; background: transparent; color: var(--gray-text);
+    cursor: pointer; transition: all .15s; font-family: var(--sans);
+  }
+  .copy-btn:hover:not(:disabled) { border-color: var(--ink); color: var(--ink); }
+  .copy-btn.copied { border-color: var(--ink); color: var(--ink); background: var(--gray-1); }
+  .copy-btn:disabled { opacity: .4; cursor: not-allowed; }
+
+  .code-display {
+    font-family: var(--mono); font-size: 38px; font-weight: 600; letter-spacing: 0.08em;
+    color: var(--ink); font-variant-numeric: tabular-nums; word-break: break-all; line-height: 1.15;
+  }
+  .code-display.idle { color: var(--gray-text-2); letter-spacing: 0.12em; font-size: 34px; }
+
+  .time-main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 12px; }
+  .time-text {
+    font-family: var(--mono); font-size: 38px; font-weight: 600;
+    color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.15;
+    transition: color .2s; text-align: left;
+  }
+  .time-text.danger { color: var(--red); }
+  
+  .time-step-wrap { text-align: center; }
+  .time-step-label { font-size: 12px; color: var(--gray-text); margin-bottom: 4px; letter-spacing: 0.5px; }
+  .time-step-val {
+    font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--ink);
+    font-variant-numeric: tabular-nums; transition: color .2s;
+  }
+  
+  .ring-wrap { justify-self: end; position: relative; width: 64px; height: 64px; flex-shrink: 0; }
+  .ring { width: 100%; height: 100%; transform: rotate(-90deg); display: block; }
+  .ring-track { fill: none; stroke: var(--gray-2); stroke-width: 5; transition: stroke .25s; }
+  .ring-fill { fill: none; stroke: var(--green); stroke-width: 5; stroke-linecap: round; transition: stroke-dashoffset .1s linear, stroke .2s; }
+  .ring-fill.danger { stroke: var(--red); }
+  
+  .ring-text {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 16px; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums;
+    transition: color .2s;
+  }
+  .ring-text.danger { color: var(--red); }
+
+  /* ==================== 下拉弹窗 ==================== */
+  .gx-dd { min-width: 0; flex: 1; position: relative; }
+  .gx-ddbtn {
+    background: var(--bg-input); border: 1px solid var(--gray-3); width: 100%;
+    color: var(--ink); font: inherit; border-radius: 8px; cursor: pointer;
+    text-align: start; justify-content: space-between; align-items: center;
+    gap: .625rem; padding: 0 14px; height: 42px; font-size: 14px;
+    transition: border-color .2s, background-color .25s; display: flex;
+  }
+  .gx-dd.open .gx-ddbtn { border-color: var(--focus-border); outline: none; }
+  
+  .gx-dd-val { text-overflow: ellipsis; white-space: nowrap; overflow: hidden; }
+  .gx-dd-chev { color: var(--ink); flex: none; transition: transform .22s; }
+  .gx-dd.open .gx-dd-chev { transform: rotate(180deg); }
+  
+  .gx-ddpanel {
+    background: var(--bg); border: 1px solid var(--gray-2); border-radius: 8px;
+    box-shadow: var(--shadow-dd); z-index: 30; opacity: 0; pointer-events: none;
+    max-height: 16rem; margin: 0; padding: 5px; list-style: none;
+    transition: opacity .16s, transform .16s, background-color .25s, border-color .25s;
+    position: absolute; top: calc(100% + 6px); left: 0; right: 0;
+    overflow-y: auto; transform: translateY(-6px);
+  }
+  .gx-dd.open .gx-ddpanel { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  
+  .gx-ddopt {
+    cursor: pointer; border-radius: 6px; justify-content: space-between; align-items: center;
+    gap: .5rem; padding: 10px 12px; font-size: 14px; transition: background .12s;
+    display: flex;
+  }
+  .gx-ddopt:hover, .gx-ddopt[data-active=true] { background: var(--gray-1); }
+  .gx-ddopt[aria-selected=true] { color: var(--ink); font-weight: 600; }
+  
+  .gx-dd-ck { opacity: 0; color: var(--ink); flex: none; }
+  .gx-ddopt[aria-selected=true] .gx-dd-ck { opacity: 1; }
+
+  /* 区块排版 */
+  .section-wrap { margin-top: 40px; padding-top: 24px; border-top: 1px solid var(--gray-2); transition: border-color .25s; }
+  .section-head { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+  .section-head-icon { width: 18px; height: 18px; display: flex; align-items: center; justify-content: center; color: var(--ink); }
+  .section-head-icon svg { width: 100%; height: 100%; stroke: currentColor; fill: none; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .section-title { font-size: 14px; font-weight: 600; color: var(--ink); margin: 0; }
+
+  /* ==================== FAQ 平滑动画 ==================== */
+  .faq-list { display: flex; flex-direction: column; gap: 10px; }
+  
+  .faq-item {
+    border: 1px solid var(--gray-2); border-radius: 8px; background: transparent;
+    overflow: hidden; transition: border-color .15s;
+  }
+  .faq-item:hover { border-color: var(--gray-3); }
+  
+  .faq-question {
+    display: flex; justify-content: space-between; align-items: center;
+    width: 100%; padding: 14px 16px;
+    cursor: pointer; font-size: 14px; font-weight: 500;
+    color: var(--ink); background: var(--bg-summary);
+    border: none; outline: none; text-align: left;
+    
+    /* 默认加上透明边框占位，防止展开时高度突变产生闪烁 */
+    border-bottom: 1px solid transparent; 
+    transition: background .15s, border-color .15s;
+    
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .faq-question:hover { background: var(--gray-1); }
+  .faq-question:focus { outline: none; }
+  .faq-question:active { background: var(--bg-summary); }
+  
+  .faq-question::after {
+    content: ""; width: 12px; height: 12px; flex-shrink: 0;
+    background-image: linear-gradient(var(--ink), var(--ink)), linear-gradient(var(--ink), var(--ink));
+    background-position: center, center; background-size: 12px 1.5px, 1.5px 12px;
+    background-repeat: no-repeat; transition: transform .22s;
+  }
+  
+  .faq-item.active .faq-question::after { transform: rotate(45deg); }
+  .faq-item.active .faq-question { 
+    /* 只改变边框颜色，不改变边框宽度，高度绝对不变 */
+    border-bottom-color: var(--gray-2); 
+    background: var(--bg-summary);
+  }
+  
+  .faq-content {
+    display: grid;
+    grid-template-rows: 0fr;
+    transition: grid-template-rows .3s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: grid-template-rows;
+  }
+  .faq-item.active .faq-content {
+    grid-template-rows: 1fr;
+  }
+  
+  .faq-inner {
+    overflow: hidden;
+    transform: translateZ(0);
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
+  }
+  .faq-inner p {
+    padding: 16px; font-size: 13px; color: var(--gray-text);
+    line-height: 1.6; margin: 0; background: var(--bg);
+  }
+
+  /* 关于本地计算 */
+  .privacy-section p { margin: 0 0 12px; color: var(--gray-text); font-size: 13px; line-height: 1.6; }
+  .privacy-section p:last-child { margin-bottom: 0; }
+
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--gray-2); font-size: 12px; color: var(--gray-text-2); line-height: 1.8; transition: border-color .25s; }
+  .footer-copy { text-align: center; font-variant-numeric: tabular-nums; }
+  .footer-copy .ver { margin-left: 18px; }
+
+  /* ==================== 电脑端宽屏适配 ==================== */
+  @media (min-width: 860px) {
+    .tools-grid {
+      grid-template-columns: 1fr 1fr;
+      gap: 28px;
+      align-items: stretch;
+    }
+    .out-block {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .code-display {
+      font-size: 44px;
+    }
+    .code-display.idle {
+      font-size: 38px;
+    }
+    .time-text {
+      font-size: 44px;
+    }
+  }
+
+  @media (max-width: 640px) {
+    .container { padding: 32px 16px 48px; padding-bottom: calc(48px + env(safe-area-inset-bottom, 0px)); }
+    header h1 { font-size: 20px; }
+    .opts-row { grid-template-columns: 1fr; }
+    .code-display { font-size: 28px; letter-spacing: 0.05em; }
+    .code-display.idle { font-size: 26px; }
+    .time-main { gap: 8px; }
+    .time-text { font-size: 28px; }
+    .time-step-val { font-size: 14px; }
+    .ring-wrap { width: 52px; height: 52px; }
+    .ring-text { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header>
+    <div>
+      <h1>GeKeCy-TOTP验证码</h1>
+      <p class="subtitle">生成 TOTP / 2FA 六至八位动态验证码</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" aria-label="切换深浅色模式">
+      <svg id="themeIcon" viewBox="0 0 24 24"></svg>
+    </button>
+  </header>
+
+  <div class="tools-grid">
+    <!-- 输入面板 -->
+    <section class="panel">
+      <div class="card-head">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          输入
+        </div>
+      </div>
+      
+      <div class="panel-body">
+        <textarea id="secretInput" class="input textarea" spellcheck="false" autocomplete="off"
+               autocapitalize="off" autocorrect="off"
+               placeholder="输入 Base32 密钥 或 otpauth URI（输入一种即可，如需两者都输入请用换行分隔两者）"></textarea>
+
+        <div class="opts-row">
+          <div class="opt-cell">
+            <label class="field-label">算法</label>
+            <div class="gx-dd" id="algSelectWrap">
+              <button type="button" class="gx-ddbtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="gx-dd-val" id="algSelectedText">SHA-1</span>
+                <svg class="gx-dd-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <polyline points="6 9 12 15 18 9"></polyline>
+                </svg>
+              </button>
+              <ul class="gx-ddpanel" role="listbox">
+                <li class="gx-ddopt" role="option" data-value="SHA1" aria-selected="true">
+                  <span>SHA-1</span>
+                  <svg class="gx-dd-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </li>
+                <li class="gx-ddopt" role="option" data-value="SHA256" aria-selected="false">
+                  <span>SHA-256</span>
+                  <svg class="gx-dd-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </li>
+                <li class="gx-ddopt" role="option" data-value="SHA512" aria-selected="false">
+                  <span>SHA-512</span>
+                  <svg class="gx-dd-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="opt-cell">
+            <label class="field-label">位数</label>
+            <div class="gx-dd" id="digitsSelectWrap">
+              <button type="button" class="gx-ddbtn" aria-haspopup="listbox" aria-expanded="false">
+                <span class="gx-dd-val" id="digitsSelectedText">6 位</span>
+                <svg class="gx-dd-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <ul class="gx-ddpanel" role="listbox">
+                <li class="gx-ddopt" role="option" data-value="6" aria-selected="true">
+                  <span>6 位</span>
+                  <svg class="gx-dd-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </li>
+                <li class="gx-ddopt" role="option" data-value="7" aria-selected="false">
+                  <span>7 位</span>
+                  <svg class="gx-dd-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </li>
+                <li class="gx-ddopt" role="option" data-value="8" aria-selected="false">
+                  <span>8 位</span>
+                  <svg class="gx-dd-ck" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="opt-cell">
+            <label class="field-label" for="periodInput">时间周期（秒）</label>
+            <input id="periodInput" class="input" type="number" min="1" max="3600" step="1" value="30">
+          </div>
+        </div>
+
+        <div class="input-row" style="display:flex;gap:12px;margin-top:auto; padding-top:18px;">
+          <button id="generateBtn" class="btn-primary" style="flex:1;">
+            <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+            <span>生成验证码</span>
+          </button>
+          <button id="clearBtn" class="btn-primary ghost">
+            <svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            <span>清空</span>
+          </button>
+        </div>
+
+        <div id="errorBox" class="error-msg" hidden></div>
+        <div id="warningBox" class="warning-msg" hidden></div>
+      </div>
+    </section>
+
+    <!-- 输出面板 -->
+    <section class="panel">
+      <div class="card-head">
+        <div class="card-title">
+          <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 9h6v6H9z"/></svg>
+          输出
+        </div>
+        <span id="status" class="status-tag"></span>
+      </div>
+
+      <div class="out-block">
+        <div class="code-head">
+          <span class="code-label">剩余时间</span>
+        </div>
+        <div class="time-main">
+          <div id="time-text" class="time-text">— s</div>
+          <div class="time-step-wrap">
+            <div class="time-step-label">时间步</div>
+            <div id="time-step-val" class="time-step-val">—</div>
+          </div>
+          <div class="ring-wrap">
+            <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+              <circle class="ring-track" cx="50" cy="50" r="44"/>
+              <circle class="ring-fill" id="ring-fill" cx="50" cy="50" r="44"/>
+            </svg>
+            <span class="ring-text" id="ring-text">—</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="out-block">
+        <div class="code-head">
+          <span class="code-label">当前验证码</span>
+          <button id="copy-current-btn" class="copy-btn" type="button" aria-label="复制当前验证码" disabled>复制</button>
+        </div>
+        <div id="current-code" class="code-display idle" aria-live="polite">— — —</div>
+      </div>
+
+      <div class="out-block">
+        <div class="code-head">
+          <span class="code-label">下一窗口验证码</span>
+          <button id="copy-next-btn" class="copy-btn" type="button" aria-label="复制下一窗口验证码" disabled>复制</button>
+        </div>
+        <div id="next-code" class="code-display idle" aria-live="polite">— — —</div>
+      </div>
+    </section>
+  </div>
+
+  <!-- 常见问题 -->
+  <div class="section-wrap">
+    <div class="section-head">
+      <span class="section-head-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <circle cx="12" cy="12" r="9"/>
+          <path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3"/>
+          <path d="M12 17h.01"/>
+        </svg>
+      </span>
+      <h2 class="section-title">常见问题</h2>
+    </div>
+    
+    <div class="faq-list">
+      <div class="faq-item">
+        <button class="faq-question">
+          <span>TOTP动态验证码是什么？</span>
+        </button>
+        <div class="faq-content">
+          <div class="faq-inner">
+            <p>TOTP（基于时间的一次性密码）是一种遵循 RFC 6238 标准的 2FA（两步验证）技术。它将服务端与客户端共享的密钥与当前时间步长结合，通过 HMAC 算法计算出当前短时间有效的动态验证码。由于计算过程无需网络交互，非常安全便捷。</p>
+          </div>
+        </div>
+      </div>
+      
+      <div class="faq-item">
+        <button class="faq-question">
+          <span>为什么只支持 6、7、8 位数字？</span>
+        </button>
+        <div class="faq-content">
+          <div class="faq-inner">
+            <p>RFC 4226（HOTP）规范规定验证码长度为 6–8 位十进制数字，TOTP（RFC 6238）沿用了这一标准。虽然绝大多数消费级产品默认 6 位，但企业级系统或自建服务常使用 7 位或 8 位。本工具覆盖了所有的标准合法位数，以确保在任何配置下都能算出正确的验证码。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span>时间步是什么？</span>
+        </button>
+        <div class="faq-content">
+          <div class="faq-inner">
+            <p>在 TOTP 算法中，时间被切分成固定长度的“步长”（通常是 30 秒）。时间步（Time Step）指的是从 Unix 纪元（1970年1月1日 00:00:00 UTC）起，直到当前时间所经历的“步数”。通过 <code>当前时间戳 ÷ 周期(秒)</code> 并向下取整得出。服务端和客户端只要使用相同的时间步和密钥，就能算出完全一致的动态验证码。</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="faq-item">
+        <button class="faq-question">
+          <span>下一窗口验证码是什么？</span>
+        </button>
+        <div class="faq-content">
+          <div class="faq-inner">
+            <p>因为 TOTP 验证码是按时间周期（如 30 秒）不断刷新的，当下周期显示的叫“当前验证码”，而下一个 30 秒周期将会生效的码，就叫“下一窗口验证码”。很多服务端为了容忍网络延迟或手机时钟偏差，允许接受当前及相邻时间窗口的验证码。显示下一窗口能帮你避免在临界点输入时刚好过期的尴尬。</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 关于本地计算 -->
+  <div class="section-wrap privacy-section">
+    <div class="section-head">
+      <span class="section-head-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+      </span>
+      <h2 class="section-title">关于本地计算</h2>
+    </div>
+    <p>TOTP 的核心是把共享密钥与当前时间步做 HMAC 运算。这意味着只要实现正确，同一密钥在同一时间窗口内，无论在哪台设备上计算，结果都相同。</p>
+    <p>本工具的全部计算通过浏览器原生 Web Crypto API（crypto.subtle）完成，所有计算完全在浏览器本地进行，密钥永远不会离开你的设备。</p>
+  </div>
+
+  <footer>
+    <div class="footer-copy">GeKeCy-TOTP-generator © 2026<span class="ver">v0.2.32</span></div>
+  </footer>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 主题切换逻辑 ---------- */
+  var themeBtn = document.getElementById('themeBtn');
+  var themeIcon = document.getElementById('themeIcon');
+  var metaThemeColor = document.querySelector('meta[name="theme-color"]');
+
+  var moonIcon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
+  var sunIcon = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>';
+
+  function setTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    if (theme === 'dark') {
+      themeIcon.innerHTML = sunIcon;
+      if (metaThemeColor) metaThemeColor.setAttribute('content', '#0b0b0c');
+    } else {
+      themeIcon.innerHTML = moonIcon;
+      if (metaThemeColor) metaThemeColor.setAttribute('content', '#ffffff');
+    }
+    try { localStorage.setItem('gkcy-theme', theme); } catch(e){}
+  }
+
+  var savedTheme = null;
+  try { savedTheme = localStorage.getItem('gkcy-theme'); } catch(e){}
+  if (savedTheme) {
+    setTheme(savedTheme);
+  } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+    setTheme('dark');
+  } else {
+    setTheme('light');
+  }
+
+  themeBtn.addEventListener('click', function() {
+    var current = document.documentElement.getAttribute('data-theme');
+    setTheme(current === 'dark' ? 'light' : 'dark');
+  });
+
+  /* ---------- FAQ 展开/收起逻辑 ---------- */
+  document.querySelectorAll('.faq-question').forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      var item = this.parentElement;
+      var isActive = item.classList.contains('active');
+      
+      if (!isActive) {
+        item.classList.add('active');
+      } else {
+        item.classList.remove('active');
+      }
+    });
+  });
+
+  /* ---------- 常量与 DOM ---------- */
+  var B32_ALPHABET = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567';
+  
+  var ALGO_MAP = {
+    'SHA1':'SHA-1','SHA-1':'SHA-1',
+    'SHA256':'SHA-256','SHA-256':'SHA-256',
+    'SHA512':'SHA-512','SHA-512':'SHA-512'
+  };
+  
+  var RING_R = 44;
+  var RING_C = 2 * Math.PI * RING_R;
+
+  var els = {
+    secret:        document.getElementById('secretInput'),
+    algWrap:       document.getElementById('algSelectWrap'),
+    algText:       document.getElementById('algSelectedText'),
+    digitsWrap:    document.getElementById('digitsSelectWrap'),
+    digitsText:    document.getElementById('digitsSelectedText'),
+    period:        document.getElementById('periodInput'),
+    generate:      document.getElementById('generateBtn'),
+    clear:         document.getElementById('clearBtn'),
+    error:         document.getElementById('errorBox'),
+    warning:       document.getElementById('warningBox'),
+    currentCode:   document.getElementById('current-code'),
+    nextCode:      document.getElementById('next-code'),
+    timeText:      document.getElementById('time-text'),
+    timeStepVal:   document.getElementById('time-step-val'),
+    ringFill:      document.getElementById('ring-fill'),
+    ringText:      document.getElementById('ring-text'),
+    status:        document.getElementById('status'),
+    copyCurrent:   document.getElementById('copy-current-btn'),
+    copyNext:      document.getElementById('copy-next-btn')
+  };
+
+  var state = {
+    running: false,
+    keyBytes: null,
+    algorithm: 'SHA-1',
+    digits: 6,
+    period: 30,
+    lastCounter: null,
+    currentCode: '',
+    nextCode: ''
+  };
+
+  var tickHandle = null;
+  var computeSeq = 0;
+
+  /* ---------- 下拉弹窗逻辑 ---------- */
+  function closeAllDropdowns() {
+    document.querySelectorAll('.gx-dd').forEach(function(w) {
+      w.classList.remove('open');
+      var b = w.querySelector('.gx-ddbtn');
+      if (b) b.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  function initDropdown(wrap, textEl, onChange) {
+    var btn = wrap.querySelector('.gx-ddbtn');
+    var options = wrap.querySelectorAll('.gx-ddopt');
+
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
+      var isOpen = wrap.classList.contains('open');
+      
+      closeAllDropdowns();
+      
+      if (!isOpen) {
+        wrap.classList.add('open');
+        btn.setAttribute('aria-expanded', 'true');
+      }
+    });
+
+    options.forEach(function(opt) {
+      opt.addEventListener('click', function(e) {
+        e.stopPropagation();
+        var val = opt.getAttribute('data-value');
+        var label = opt.querySelector('span').textContent;
+
+        options.forEach(function(o) { o.setAttribute('aria-selected', 'false'); });
+        opt.setAttribute('aria-selected', 'true');
+
+        textEl.textContent = label;
+        closeAllDropdowns();
+
+        if (onChange) onChange(val, label);
+      });
+    });
+  }
+
+  document.addEventListener('click', closeAllDropdowns);
+  window.addEventListener('scroll', closeAllDropdowns, { passive: true });
+  window.addEventListener('touchmove', closeAllDropdowns, { passive: true });
+
+  function setDropdownValue(wrap, textEl, val, text) {
+    var options = wrap.querySelectorAll('.gx-ddopt');
+    options.forEach(function(o) {
+      var isSel = o.getAttribute('data-value') === String(val);
+      o.setAttribute('aria-selected', String(isSel));
+    });
+    textEl.textContent = text;
+  }
+
+  initDropdown(els.algWrap, els.algText, function(val) {
+    state.algorithm = ALGO_MAP[val] || val; 
+    resetOutput();
+    clearMessages();
+  });
+
+  initDropdown(els.digitsWrap, els.digitsText, function(val) {
+    state.digits = parseInt(val, 10);
+    resetOutput();
+    clearMessages();
+  });
+
+  /* ---------- 时间周期输入框逻辑 ---------- */
+  function setPeriod(val) {
+    var v = parseInt(val, 10);
+    if (isNaN(v) || v < 1) v = 1;
+    if (v > 3600) v = 3600;
+    els.period.value = v;
+    state.period = v;
+    resetOutput();
+    clearMessages();
+  }
+
+  els.period.addEventListener('change', function() { setPeriod(els.period.value); });
+  els.period.addEventListener('input', function() {
+    var v = parseInt(els.period.value, 10);
+    if (!isNaN(v) && v >= 1 && v <= 3600) { state.period = v; }
+  });
+
+  /* ---------- Base32 解码 ---------- */
+  function base32Decode(input){
+    var s = String(input==null?'':input).replace(/\s+/g,'').toUpperCase();
+    if(!s) throw new Error('密钥为空，请输入 Base32 密钥。');
+
+    var padCount = 0;
+    while(s.slice(-1)==='='){ s = s.slice(0,-1); padCount++; }
+
+    if(s.indexOf('=')!==-1) throw new Error('Base32 填充符 "=" 只能出现在末尾。');
+    if(s.length===0) throw new Error('密钥为空，请输入 Base32 密钥。');
+
+    if(padCount>0){
+      var rem = s.length%8;
+      var expected = {0:0,2:6,4:4,5:3,7:1}[rem];
+      if(expected===undefined) throw new Error('Base32 长度无效（去除填充后长度须满足 8n / 8n+2 / 8n+4 / 8n+5 / 8n+7）。');
+      if(padCount!==expected) throw new Error('Base32 填充数量不正确，应为 '+expected+' 个 "="。');
+    } else {
+      var r = s.length%8;
+      if([0,2,4,5,7].indexOf(r)===-1) throw new Error('Base32 长度无效（去除填充后长度须满足 8n / 8n+2 / 8n+4 / 8n+5 / 8n+7）。');
+    }
+
+    var bytes = [];
+    var bits = 0;
+    var value = 0;
+    for(var i=0;i<s.length;i++){
+      var idx = B32_ALPHABET.indexOf(s.charAt(i));
+      if(idx<0) throw new Error('无效的 Base32 字符："'+s.charAt(i)+'"（仅允许 A–Z 与 2–7）。');
+      value = (value<<5)|idx;
+      bits += 5;
+      if(bits>=8){
+        bytes.push((value>>>(bits-8))&0xff);
+        bits -= 8;
+        value &= (1<<bits)-1;
+      }
+    }
+    if(bits>0 && value!==0) throw new Error('Base32 尾部填充位非零，密钥无效。');
+    if(bytes.length===0) throw new Error('Base32 密钥解码后为空。');
+    return new Uint8Array(bytes);
+  }
+
+  function byteArraysEqual(a, b) {
+    if (a.length !== b.length) return false;
+    for (var i = 0; i < a.length; i++) {
+      if (a[i] !== b[i]) return false;
+    }
+    return true;
+  }
+
+  /* ---------- HMAC / TOTP ---------- */
+  function hmacSign(hashAlg, keyBytes, msgBytes){
+    var safeAlg = ALGO_MAP[hashAlg] || hashAlg;
+    return crypto.subtle.importKey('raw', keyBytes, {name:'HMAC',hash:{name:safeAlg}}, false, ['sign'])
+      .then(function(key){ return crypto.subtle.sign('HMAC', key, msgBytes); })
+      .then(function(sig){ return new Uint8Array(sig); });
+  }
+
+  function totp(keyBytes, counter, digits, hashAlg){
+    var msg = new Uint8Array(8);
+    var c = BigInt(counter);
+    for(var i=7;i>=0;i--){
+      msg[i] = Number(c & 0xFFn);
+      c >>= 8n;
+    }
+    return hmacSign(hashAlg, keyBytes, msg).then(function(mac){
+      var offset = mac[mac.length-1] & 0x0f;
+      var binCode = ((mac[offset]&0x7f)<<24)|((mac[offset+1]&0xff)<<16)|((mac[offset+2]&0xff)<<8)|(mac[offset+3]&0xff);
+      var mod = Math.pow(10, digits);
+      return String(binCode % mod).padStart(digits, '0');
+    });
+  }
+
+  /* ---------- otpauth URI 解析 ---------- */
+  function parseOtpAuth(uri){
+    var url;
+    try { url = new URL(uri); }
+    catch(e){ throw new Error('otpauth URI 格式无效，无法解析。'); }
+
+    if(url.protocol!=='otpauth:') throw new Error('URI 协议必须是 otpauth://。');
+    var type = (url.hostname||'').toLowerCase();
+    if(type!=='totp') throw new Error('仅支持 TOTP 类型，当前为 "'+(type||'(空)')+'"。');
+
+    var params = url.searchParams;
+    var secret = params.get('secret');
+    if(!secret || !secret.trim()) throw new Error('URI 缺少 secret 参数。');
+
+    var rawAlg = params.get('algorithm');
+    var algorithm = 'SHA-1';
+    if(rawAlg){
+      var key = rawAlg.toUpperCase().replace(/[-_]/g,'');
+      var mapped = ALGO_MAP[key];
+      if(!mapped) throw new Error('不支持的算法："'+rawAlg+'"，仅支持 SHA1 / SHA256 / SHA512。');
+      algorithm = mapped;
+    }
+
+    var rawDigits = params.get('digits');
+    var digits = 6;
+    if(rawDigits!=null){
+      digits = parseInt(rawDigits,10);
+      if([6,7,8].indexOf(digits)===-1) throw new Error('不支持的位数："'+rawDigits+'"，仅支持 6、7 或 8。');
+    }
+
+    var rawPeriod = params.get('period');
+    var period = 30;
+    if(rawPeriod!=null){
+      period = parseInt(rawPeriod,10);
+      if(!Number.isInteger(period)||period<1||period>3600) throw new Error('周期无效："'+rawPeriod+'"，应在 1–3600 秒之间。');
+    }
+    return {secret:secret.trim(), algorithm:algorithm, digits:digits, period:period};
+  }
+
+  /* ---------- 渲染 ---------- */
+  function formatCode(code){
+    if(!code) return '— — —';
+    if(code.length===6) return code.slice(0,3)+' '+code.slice(3);
+    if(code.length===7) return code.slice(0,3)+' '+code.slice(3,5)+' '+code.slice(5);
+    if(code.length===8) return code.slice(0,4)+' '+code.slice(4);
+    return code;
+  }
+
+  function showError(msg){
+    els.error.textContent = msg;
+    els.error.hidden = false;
+    els.warning.hidden = true;
+  }
+  function showWarning(msg){
+    els.warning.textContent = msg;
+    els.warning.hidden = false;
+    els.error.hidden = true;
+  }
+  function clearMessages(){
+    els.error.textContent = '';
+    els.error.hidden = true;
+    els.warning.textContent = '';
+    els.warning.hidden = true;
+  }
+
+  function renderCodes(){
+    els.currentCode.textContent = formatCode(state.currentCode);
+    els.currentCode.classList.remove('idle');
+    els.nextCode.textContent = formatCode(state.nextCode);
+    els.nextCode.classList.remove('idle');
+  }
+
+  function renderCountdown(remaining, period, counter){
+    var frac = Math.max(0, Math.min(1, remaining/period));
+    var secs = Math.max(0, Math.ceil(remaining - 0.001));
+    var danger = remaining <= 5;
+
+    els.ringFill.style.strokeDasharray = String(RING_C);
+    els.ringFill.style.strokeDashoffset = String(RING_C * (1 - frac));
+    
+    if(danger){
+      els.ringFill.classList.add('danger');
+      els.ringText.classList.add('danger');
+      els.timeText.classList.add('danger');
+    } else {
+      els.ringFill.classList.remove('danger');
+      els.ringText.classList.remove('danger');
+      els.timeText.classList.remove('danger');
+    }
+    els.ringText.textContent = String(secs);
+    els.timeText.textContent = secs + 's';
+    els.timeStepVal.textContent = String(counter);
+  }
+
+  /* ---------- 计算循环 ---------- */
+  function computeCodes(counter){
+    var seq = ++computeSeq;
+    return Promise.all([
+      totp(state.keyBytes, counter, state.digits, state.algorithm),
+      totp(state.keyBytes, counter+1, state.digits, state.algorithm)
+    ]).then(function(pair){
+      if(seq !== computeSeq) return;
+      state.currentCode = pair[0];
+      state.nextCode = pair[1];
+      renderCodes();
+    }).catch(function(e){
+      if(seq !== computeSeq) return;
+      showError('计算失败：' + (e && e.message ? e.message : String(e)));
+      stopLoop();
+    });
+  }
+
+  function tick(){
+    if(!state.running) return;
+    var nowSec = Date.now()/1000;
+    var counter = Math.floor(nowSec/state.period);
+    var remaining = state.period - (nowSec % state.period);
+    renderCountdown(remaining, state.period, counter);
+
+    if(counter !== state.lastCounter){
+      state.lastCounter = counter;
+      computeCodes(counter);
+    }
+  }
+
+  function startLoop(){
+    stopLoop();
+    tickHandle = setInterval(tick, 100);
+    tick();
+  }
+
+  function stopLoop(){
+    if(tickHandle!==null){ clearInterval(tickHandle); tickHandle = null; }
+  }
+
+  /* ---------- 重置 ---------- */
+  function resetOutput(){
+    stopLoop();
+    state.running = false;
+    state.keyBytes = null;
+    state.lastCounter = null;
+    state.currentCode = '';
+    state.nextCode = '';
+    computeSeq++;
+
+    els.currentCode.textContent = '— — —';
+    els.currentCode.classList.add('idle');
+    els.nextCode.textContent = '— — —';
+    els.nextCode.classList.add('idle');
+
+    els.ringFill.style.strokeDasharray = String(RING_C);
+    els.ringFill.style.strokeDashoffset = String(RING_C);
+    els.ringFill.classList.remove('danger');
+    
+    els.ringText.textContent = '—';
+    els.ringText.classList.remove('danger');
+    
+    els.timeText.textContent = '— s';
+    els.timeText.classList.remove('danger');
+    
+    els.timeStepVal.textContent = '—';
+
+    els.status.textContent = '';
+    els.status.className = 'status-tag';
+
+    els.copyCurrent.disabled = true;
+    els.copyNext.disabled = true;
+  }
+
+  /* ---------- 事件 ---------- */
+  els.secret.addEventListener('input', function(){ 
+    resetOutput(); 
+    clearMessages(); 
+  });
+
+  els.clear.addEventListener('click', function(){
+    els.secret.value = '';
+    resetOutput();
+    clearMessages();
+    els.secret.focus();
+  });
+
+  els.generate.addEventListener('click', function(){
+    clearMessages();
+    resetOutput();
+
+    if(!window.crypto || !window.crypto.subtle){
+      showError('当前环境不支持 Web Crypto API。请通过 HTTPS 或 localhost 打开本页面。');
+      return;
+    }
+
+    var val = els.secret.value.trim();
+    if(!val) {
+      showError('请输入 Base32 密钥 或 otpauth URI');
+      return;
+    }
+
+    var lines = val.split(/\r?\n/).map(function(s){ return s.trim(); }).filter(Boolean);
+    var uriString = '';
+    var base32String = '';
+
+    if (lines.length > 1) {
+      var uriLines = [];
+      var b32Lines = [];
+      
+      for (var i = 0; i < lines.length; i++) {
+        var line = lines[i];
+        if (line.toLowerCase().startsWith('otpauth://')) {
+          uriLines.push(line);
+        } else {
+          if (/[^A-Z2-7=\s]/i.test(line)) {
+            showError('输入格式错误，请检查格式：输入 Base32 密钥 或 otpauth URI，两者都输入时用换行分隔两者');
+            return;
+          }
+          b32Lines.push(line);
+        }
+      }
+
+      if (uriLines.length !== 1 || b32Lines.length !== 1) {
+        showError('输入格式错误，请检查格式：输入 Base32 密钥 或 otpauth URI，两者都输入时用换行分隔两者');
+        return;
+      }
+
+      uriString = uriLines[0];
+      base32String = b32Lines[0];
+    } else if (lines.length === 1) {
+      if (lines[0].toLowerCase().startsWith('otpauth://')) {
+        uriString = lines[0];
+      } else {
+        base32String = lines[0];
+      }
+    }
+
+    var hasUri = !!uriString;
+    var hasBase32 = !!base32String;
+
+    if (!hasUri && !hasBase32) { 
+      showError('请输入 Base32 密钥 或 otpauth URI'); 
+      return; 
+    }
+
+    var base32Valid = false;
+    var base32Bytes = null;
+    if (hasBase32) {
+      try { base32Bytes = base32Decode(base32String); base32Valid = true; } catch(e){}
+    }
+
+    var uriValid = false;
+    var uriParsed = null;
+    var uriKeyBytes = null;
+    if (hasUri) {
+      try { 
+        uriParsed = parseOtpAuth(uriString); 
+        uriKeyBytes = base32Decode(uriParsed.secret); 
+        uriValid = true; 
+      } catch(e){}
+    }
+
+    var keyBytes, algorithm, digits, period;
+
+    try {
+      if (hasUri && !hasBase32) {
+        if (!uriValid) { showError('otpauth URI无效，请检查后重试'); return; }
+        keyBytes = uriKeyBytes;
+        algorithm = uriParsed.algorithm;
+        digits = uriParsed.digits;
+        period = uriParsed.period;
+        
+        var algLabel = algorithm === 'SHA-256' ? 'SHA-256' : algorithm === 'SHA-512' ? 'SHA-512' : 'SHA-1';
+        setDropdownValue(els.algWrap, els.algText, algorithm === 'SHA-256' ? 'SHA256' : algorithm === 'SHA-512' ? 'SHA512' : 'SHA1', algLabel);
+        setDropdownValue(els.digitsWrap, els.digitsText, digits, digits + ' 位');
+        els.period.value = period;
+        
+      } else if (!hasUri && hasBase32) {
+        if (!base32Valid) { showError('Base32 密钥无效，请检查后重试'); return; }
+        keyBytes = base32Bytes;
+        algorithm = state.algorithm;
+        digits = state.digits;
+        period = state.period;
+        
+      } else {
+        if (!uriValid && !base32Valid) {
+          showError('输入的 Base32 密钥 和 otpauth URI 均无效，请检查后重试'); 
+          return;
+        } else if (!uriValid && base32Valid) {
+          showWarning('输入的 otpauth URI 无效，已按照输入的 Base32 密钥输出');
+          keyBytes = base32Bytes;
+          algorithm = state.algorithm;
+          digits = state.digits;
+          period = state.period;
+        } else if (uriValid && !base32Valid) {
+          showWarning('输入的 Base32 密钥无效，已按照输入的 otpauth URI 输出');
+          keyBytes = uriKeyBytes;
+          algorithm = uriParsed.algorithm;
+          digits = uriParsed.digits;
+          period = uriParsed.period;
+          
+          var algLabel2 = algorithm === 'SHA-256' ? 'SHA-256' : algorithm === 'SHA-512' ? 'SHA-512' : 'SHA-1';
+          setDropdownValue(els.algWrap, els.algText, algorithm === 'SHA-256' ? 'SHA256' : algorithm === 'SHA-512' ? 'SHA512' : 'SHA1', algLabel2);
+          setDropdownValue(els.digitsWrap, els.digitsText, digits, digits + ' 位');
+          els.period.value = period;
+          
+        } else {
+          if (byteArraysEqual(base32Bytes, uriKeyBytes)) {
+            keyBytes = uriKeyBytes;
+            algorithm = uriParsed.algorithm;
+            digits = uriParsed.digits;
+            period = uriParsed.period;
+            
+            var algLabel3 = algorithm === 'SHA-256' ? 'SHA-256' : algorithm === 'SHA-512' ? 'SHA-512' : 'SHA-1';
+            setDropdownValue(els.algWrap, els.algText, algorithm === 'SHA-256' ? 'SHA256' : algorithm === 'SHA-512' ? 'SHA512' : 'SHA1', algLabel3);
+            setDropdownValue(els.digitsWrap, els.digitsText, digits, digits + ' 位');
+            els.period.value = period;
+            
+          } else {
+            showError('输入的 Base32 密钥 和 otpauth URI 不一致，请检查后重试');
+            return;
+          }
+        }
+      }
+    } catch(e) {
+      showError(e && e.message ? e.message : String(e));
+      return;
+    }
+
+    state.running = true;
+    state.keyBytes = keyBytes;
+    state.algorithm = ALGO_MAP[algorithm] || algorithm;
+    state.digits = digits;
+    state.period = period;
+    state.lastCounter = null;
+
+    els.status.textContent = algorithm.replace('SHA-','SHA') + ' · ' + digits + ' 位 · ' + period + 's';
+    els.status.className = 'status-tag active';
+    els.copyCurrent.disabled = false;
+    els.copyNext.disabled = false;
+
+    startLoop();
+  });
+
+  function setupCopy(btn, getCodeFn) {
+    btn.addEventListener('click', function(){
+      var code = getCodeFn();
+      if(!code) return;
+      var originalText = btn.textContent;
+
+      function done(){
+        btn.textContent = '已复制';
+        btn.classList.add('copied');
+        setTimeout(function(){
+          btn.textContent = originalText;
+          btn.classList.remove('copied');
+        }, 1200);
+      }
+      function fail(){
+        btn.textContent = '复制失败';
+        setTimeout(function(){ btn.textContent = originalText; }, 1400);
+      }
+
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(code).then(done).catch(function(){
+          legacyCopy(code)?done():fail();
+        });
+      } else {
+        legacyCopy(code)?done():fail();
+      }
+    });
+  }
+
+  setupCopy(els.copyCurrent, function(){ return state.currentCode; });
+  setupCopy(els.copyNext, function(){ return state.nextCode; });
+
+  function legacyCopy(text){
+    try {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly','');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = document.execCommand('copy');
+      document.body.removeChild(ta);
+      return ok;
+    } catch(e){ return false; }
+  }
+
+  document.addEventListener('visibilitychange', function(){
+    if(!document.hidden && state.running) tick();
+  });
+
+  window.addEventListener('pagehide', stopLoop);
+
+})();
+</script>
+</body>
+</html>
